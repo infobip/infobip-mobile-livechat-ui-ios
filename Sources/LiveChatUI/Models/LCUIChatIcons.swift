@@ -49,6 +49,7 @@ public struct LCUIChatIcons: Sendable {
     public private(set) var back: Image
     public private(set) var sendButton: Image
     public private(set) var fullScreenErrorIcon: Image
+    public private(set) var characterLimitWarning: Image
 
     public init(
         camera: Image = Image(systemName: "camera"),
@@ -64,7 +65,8 @@ public struct LCUIChatIcons: Sendable {
         closing: Image = Image(systemName: "xmark"),
         back: Image = Image(systemName: "chevron.backward"),
         sendButton: Image = LCUIChatIcons.bundledImage(named: "SendButtonIcon", fallback: Image(systemName: "paperplane.fill")),
-        fullScreenErrorIcon: Image = Image(systemName: "exclamationmark.circle")
+        fullScreenErrorIcon: Image = Image(systemName: "exclamationmark.circle"),
+        characterLimitWarning: Image = Image(systemName: "exclamationmark.circle.fill")
     ) {
         // Template mode lets supplied vector icons use the host's tint, just like SF Symbols.
         self.camera = camera.renderingMode(.template)
@@ -81,5 +83,6 @@ public struct LCUIChatIcons: Sendable {
         self.back = back.renderingMode(.template)
         self.sendButton = sendButton.renderingMode(.template)
         self.fullScreenErrorIcon = fullScreenErrorIcon.renderingMode(.template)
+        self.characterLimitWarning = characterLimitWarning.renderingMode(.template)
     }
 }

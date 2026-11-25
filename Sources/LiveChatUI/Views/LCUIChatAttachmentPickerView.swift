@@ -141,6 +141,16 @@ public struct LCUIChatAttachmentPickerView: View {
             .buttonStyle(.plain)
         }
         .padding(.top, topPadding)
+        .overlay(alignment: .top) {
+            // The sheet has no visible title, so VoiceOver gets one in the space above the rows
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: topPadding)
+                .accessibilityElement()
+                .accessibilityLabel(texts.attachments)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilitySortPriority(1)
+        }
         .foregroundStyle(colors.primary)
         .tint(colors.primary)
         .background(containerBackground)
@@ -216,7 +226,9 @@ public struct LCUIChatAttachmentPickerView: View {
     private var stagingOverlay: some View {
         ZStack {
             colors.background.opacity(0.6)
-            ProgressView().tint(colors.primary)
+            ProgressView()
+                .tint(colors.primary)
+                .accessibilityLabel(settings.texts.loading)
         }
         .ignoresSafeArea()
     }

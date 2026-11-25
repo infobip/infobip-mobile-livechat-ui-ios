@@ -18,6 +18,8 @@ public struct LCUIChatErrorBannerView: View {
     private let message: Text
     private let onTapped: () -> Void
 
+    @AccessibilityFocusState private var isAccessibilityFocused: Bool
+
     public init(message: Text, onTapped: @escaping () -> Void = {}) {
         self.message = message
         self.onTapped = onTapped
@@ -37,6 +39,12 @@ public struct LCUIChatErrorBannerView: View {
                                  style: .continuous))
             .contentShape(Rectangle())
             .onTapGesture(perform: onTapped)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, onTapped)
+            .accessibilityFocused($isAccessibilityFocused)
+            // Moving VoiceOver focus reads the banner as it appears; the message is Text, so it cannot be posted as an announcement
+            .onAppear { isAccessibilityFocused = true }
+            .onChange(of: message) { _ in isAccessibilityFocused = true }
     }
 }
 

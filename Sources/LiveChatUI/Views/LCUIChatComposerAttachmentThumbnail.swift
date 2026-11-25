@@ -40,6 +40,11 @@ public struct LCUIChatComposerAttachmentThumbnail: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            settings.texts.attachments.name(for: attachment.kind) + Text(verbatim: ", \(attachment.fileName)")
+        )
+        .accessibilityAddTraits(.isImage)
         .overlay(alignment: .topTrailing) {
             Button(action: onRemove) {
                 settings.icons.removeAttachment

@@ -59,7 +59,7 @@ public struct LCUIChatAttachmentPreview: View {
         NavigationStack {
             content
                 .background(colors.background)
-                .navigationTitle(attachment.fileName ?? "")
+                .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -80,7 +80,7 @@ public struct LCUIChatAttachmentPreview: View {
                                 .font(.headline)
                         }
                         .tint(colors.primary)
-                        .accessibilityLabel(settings.texts.back)
+                        .accessibilityLabel(settings.texts.close)
                     }
                 }
                 .overlay(alignment: .bottom) {
@@ -92,6 +92,14 @@ public struct LCUIChatAttachmentPreview: View {
                 }
                 .animation(.default, value: bannerMessage != nil)
         }
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var title: Text {
+        guard let fileName = attachment.fileName, !fileName.isEmpty else {
+            return attTexts.name(for: attachment.kind)
+        }
+        return Text(verbatim: fileName)
     }
 
     @ViewBuilder
@@ -101,7 +109,10 @@ public struct LCUIChatAttachmentPreview: View {
             AsyncImage(url: attachment.sourceURL) { phase in
                 switch phase {
                 case .success(let image):
-                    image.resizable().scaledToFit()
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityLabel(title)
                 case .failure(let error):
                     errorView
                         .onAppear {
@@ -109,7 +120,9 @@ public struct LCUIChatAttachmentPreview: View {
                             reportPreviewFailure(for: attachment)
                         }
                 default:
-                    ProgressView().tint(colors.primary)
+                    ProgressView()
+                        .tint(colors.primary)
+                        .accessibilityLabel(settings.texts.loading)
                 }
             }
         case .video:

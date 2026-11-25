@@ -35,6 +35,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
 
     @State private var internalText: String = ""
     @FocusState private var isFocused: Bool
+    @AccessibilityFocusState private var isInputAccessibilityFocused: Bool
+    @ScaledMetric(relativeTo: .caption2) private var warningIconSize: CGFloat = 11
 
     /// The host's binding when it supplied one, otherwise the composer's own state.
     private var text: Binding<String> {
@@ -96,6 +98,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                     LCUIChatComposerAttachmentThumbnail(attachment: selectedAttachment) {
                         attachment?.wrappedValue = nil
                         selectedAttachment.discard()
+                        isInputAccessibilityFocused = true
+                        LCUIChatAccessibility.announce(attTexts.attachmentRemoved)
                     }
                     .id(selectedAttachment.id)
                     .padding(.bottom, 4)
@@ -105,6 +109,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                     .lineLimit(1...4) // After 4 lines, text will just start scrolling
                     .multilineTextAlignment(.leading)
                     .focused($isFocused)
+                    .accessibilityFocused($isInputAccessibilityFocused)
+                    .accessibilityLabel(settings.texts.messageInput)
                     .disabled(!isEnabled)
                     .foregroundStyle(colors.secondary)
                     .tint(colors.secondary)
@@ -126,7 +132,7 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                                 .clipShape(Circle())
                         }
                         .disabled(!canPickAttachment)
-                        .accessibilityLabel(attTexts.attachments)
+                        .accessibilityLabel(attTexts.addAttachment)
                     }
 
                     Spacer()
@@ -152,16 +158,40 @@ public struct LCUIChatComposerView: LCUIChatComposing {
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
             if characterCount >= charCounterVisibleThreshold {
-                Text("\(characterCount)/\(maximumCharacterCount)")
-                    .font(.caption2)
-                    .foregroundStyle(isOverLimit ? Color.red : colors.secondary)
-                    .padding(.top, 6)
-                    .padding(.trailing, 12)
+                HStack(spacing: 2) {
+                    if isOverLimit {
+                        icons.characterLimitWarning
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: warningIconSize, height: warningIconSize)
+                    }
+                    Text("\(characterCount)/\(maximumCharacterCount)")
+                        .font(.caption2)
+                }
+                .foregroundStyle(isOverLimit ? Color.red : colors.secondary)
+                .padding(.top, 6)
+                .padding(.trailing, 12)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(characterCountAccessibilityLabel)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(outerBackground)
+        .onChange(of: isOverLimit) { overLimit in
+            if overLimit {
+                LCUIChatAccessibility.announce(settings.texts.characterLimitExceeded)
+            }
+        }
+    }
+
+    private var characterCountAccessibilityLabel: Text {
+        let count = String(
+            format: settings.texts.characterCountFormatted,
+            Int(characterCount),
+            Int(maximumCharacterCount)
+        )
+        return Text(verbatim: isOverLimit ? "\(count), \(settings.texts.characterLimitExceeded)" : count)
     }
 
     @ViewBuilder
