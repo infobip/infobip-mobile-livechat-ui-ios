@@ -146,6 +146,7 @@ public struct LCUIChatAttachmentPickerView: View {
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: topPadding)
+                .allowsHitTesting(false)
                 .accessibilityElement()
                 .accessibilityLabel(texts.attachments)
                 .accessibilityAddTraits(.isHeader)

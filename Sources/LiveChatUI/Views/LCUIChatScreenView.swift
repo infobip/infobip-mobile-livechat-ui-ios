@@ -20,7 +20,7 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
     private let showsComposer: Bool
     private let error: LCUIChatError?
     private let bannerMessage: Text?
-    private let onBannerTapped: () -> Void
+    private let onBannerTapped: (() -> Void)?
     private let text: Binding<String>?
     private let attachment: Binding<LCUIChatAttachment?>?
     private let onSend: (String) -> Void
@@ -38,7 +38,7 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
         showsComposer: Bool = true,
         error: LCUIChatError? = nil,
         bannerMessage: Text? = nil,
-        onBannerTapped: @escaping () -> Void = {},
+        onBannerTapped: (() -> Void)? = nil,
         text: Binding<String>? = nil,
         attachment: Binding<LCUIChatAttachment?>? = nil,
         onSend: @escaping (String) -> Void,
@@ -175,7 +175,7 @@ public extension LCUIChatScreenView where Composer == LCUIChatComposerView {
         showsComposer: Bool = true,
         error: LCUIChatError? = nil,
         bannerMessage: Text? = nil,
-        onBannerTapped: @escaping () -> Void = {},
+        onBannerTapped: (() -> Void)? = nil,
         text: Binding<String>? = nil,
         attachment: Binding<LCUIChatAttachment?>? = nil,
         onSend: @escaping (String) -> Void,

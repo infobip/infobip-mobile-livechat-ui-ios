@@ -178,11 +178,6 @@ public struct LCUIChatComposerView: LCUIChatComposing {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(outerBackground)
-        .onChange(of: isOverLimit) { overLimit in
-            if overLimit {
-                LCUIChatAccessibility.announce(settings.texts.characterLimitExceeded)
-            }
-        }
     }
 
     private var characterCountAccessibilityLabel: Text {

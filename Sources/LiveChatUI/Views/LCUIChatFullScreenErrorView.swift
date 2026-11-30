@@ -48,6 +48,14 @@ public struct LCUIChatFullScreenErrorView: View {
                     .foregroundStyle(colors.secondary)
                     .multilineTextAlignment(.center)
             }
+
+            if error.title == nil, error.subtitle == nil {
+                settings.texts.errors.defaultError
+                    .font(.title2.bold())
+                    .foregroundStyle(colors.primary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+            }
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

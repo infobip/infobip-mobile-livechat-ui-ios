@@ -39,14 +39,14 @@ public struct LCUIChatAttachmentPreview: View {
     private let onPreviewFailure: (URL) -> Void
     // Presented as a sheet over LCUIChatScreenView, so its own banner overlay would be hidden behind us — this view needs one of its own, fed from the same source of truth as the parent screen's
     private let bannerMessage: Text?
-    private let onBannerTapped: () -> Void
+    private let onBannerTapped: (() -> Void)?
 
     public init(
         attachment: LCUIChatPreviewAttachment,
         onShare: @escaping (URL) -> Void = { _ in },
         onPreviewFailure: @escaping (URL) -> Void = { _ in },
         bannerMessage: Text? = nil,
-        onBannerTapped: @escaping () -> Void = {}
+        onBannerTapped: (() -> Void)? = nil
     ) {
         self.attachment = attachment
         self.onShare = onShare
@@ -112,7 +112,8 @@ public struct LCUIChatAttachmentPreview: View {
                     image
                         .resizable()
                         .scaledToFit()
-                        .accessibilityLabel(title)
+                        .accessibilityElement()
+                        .accessibilityAddTraits(.isImage)
                 case .failure(let error):
                     errorView
                         .onAppear {

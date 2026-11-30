@@ -25,6 +25,7 @@ public struct LCUIChatTexts: Sendable {
         public private(set) var image: Text
         public private(set) var video: Text
         public private(set) var document: Text
+        public private(set) var attachment: Text
 
         public init(
             takePhotoOrVideo: Text = Text("Take Photo or Video"),
@@ -38,10 +39,11 @@ public struct LCUIChatTexts: Sendable {
             attachments: Text = Text("Attachments"),
             removeAttachment: Text = Text("Remove attachment"),
             addAttachment: Text = Text("Add attachment"),
-            attachmentRemoved: String = "Attachment removed",
+            attachmentRemoved: String = String(localized: "Attachment removed"),
             image: Text = Text("Image"),
             video: Text = Text("Video"),
-            document: Text = Text("Document")
+            document: Text = Text("Document"),
+            attachment: Text = Text("Attachment")
         ) {
             self.takePhotoOrVideo = takePhotoOrVideo
             self.photoLibrary = photoLibrary
@@ -58,6 +60,7 @@ public struct LCUIChatTexts: Sendable {
             self.image = image
             self.video = video
             self.document = document
+            self.attachment = attachment
         }
 
         func name(for kind: LCUIChatAttachmentKind) -> Text {
@@ -97,7 +100,8 @@ public struct LCUIChatTexts: Sendable {
     public private(set) var send: Text
     public private(set) var messageInput: Text
     public private(set) var characterCountFormatted: String // Interpolated with the current and maximum counts, cannot be Text
-    public private(set) var characterLimitExceeded: String // Also posted as a VoiceOver announcement, cannot be Text
+    /// Appended to the character counter's VoiceOver label when the limit is exceeded.
+    public private(set) var characterLimitExceeded: String
     public private(set) var close: Text
     public private(set) var loading: Text
 
@@ -110,8 +114,8 @@ public struct LCUIChatTexts: Sendable {
         back: Text = Text("Back"),
         send: Text = Text("Send"),
         messageInput: Text = Text("Message"),
-        characterCountFormatted: String = "%1$ld of %2$ld characters",
-        characterLimitExceeded: String = "Character limit exceeded",
+        characterCountFormatted: String = String(localized: "%1$ld of %2$ld characters"),
+        characterLimitExceeded: String = String(localized: "Character limit exceeded"),
         close: Text = Text("Close"),
         loading: Text = Text("Loading")
     ) {
