@@ -37,6 +37,7 @@ public struct LCUIChatComposerView: LCUIChatComposing {
     @FocusState private var isFocused: Bool
     @AccessibilityFocusState private var isInputAccessibilityFocused: Bool
     @ScaledMetric(relativeTo: .caption2) private var warningIconSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .caption2) private var characterCounterSpacing: CGFloat = 10
 
     /// The host's binding when it supplied one, otherwise the composer's own state.
     private var text: Binding<String> {
@@ -154,6 +155,7 @@ public struct LCUIChatComposerView: LCUIChatComposing {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
+            .padding(.top, characterCounterSpacing) // Keeps the text clear of the character counter
             .background(composerContainerBackground)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
