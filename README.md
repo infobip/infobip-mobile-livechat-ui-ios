@@ -128,8 +128,10 @@ it is **not** tied to the system appearance automatically — track appearance y
 `@Environment(\.colorScheme)`) and re-inject a `LCUIChatTheme` with the matching mode when it
 changes.
 
-All user-facing strings are `Text` values you supply — the package's own defaults are English
-placeholders. Localize by passing already-localized `Text` from your own bundle.
+Supply localized values through `LCUIChatTexts`. Most labels are `Text`; announcement messages,
+placeholders, and formatted character counts are `String` because accessibility APIs and formatting
+require strings. The package defaults are English fallbacks and the package does not ship
+translations. Localize custom values in the host app's bundle.
 
 `LCUIChatConstraints.allowedContentTypes` is applied consistently to all three attachment entry
 points, so restricting to images hides the video option in the library picker and the camera alike.

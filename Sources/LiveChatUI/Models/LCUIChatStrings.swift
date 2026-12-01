@@ -20,6 +20,12 @@ public struct LCUIChatTexts: Sendable {
         public private(set) var share: Text
         public private(set) var attachments: Text
         public private(set) var removeAttachment: Text
+        public private(set) var addAttachment: Text
+        public private(set) var attachmentRemoved: String // Posted as a VoiceOver announcement, cannot be Text
+        public private(set) var image: Text
+        public private(set) var video: Text
+        public private(set) var document: Text
+        public private(set) var attachment: Text
 
         public init(
             takePhotoOrVideo: Text = Text("Take Photo or Video"),
@@ -31,7 +37,13 @@ public struct LCUIChatTexts: Sendable {
             goToSettings: Text = Text("Settings"),
             share: Text = Text("Share"),
             attachments: Text = Text("Attachments"),
-            removeAttachment: Text = Text("Remove attachment")
+            removeAttachment: Text = Text("Remove attachment"),
+            addAttachment: Text = Text("Add attachment"),
+            attachmentRemoved: String = String(localized: "Attachment removed"),
+            image: Text = Text("Image"),
+            video: Text = Text("Video"),
+            document: Text = Text("Document"),
+            attachment: Text = Text("Attachment")
         ) {
             self.takePhotoOrVideo = takePhotoOrVideo
             self.photoLibrary = photoLibrary
@@ -43,6 +55,20 @@ public struct LCUIChatTexts: Sendable {
             self.share = share
             self.attachments = attachments
             self.removeAttachment = removeAttachment
+            self.addAttachment = addAttachment
+            self.attachmentRemoved = attachmentRemoved
+            self.image = image
+            self.video = video
+            self.document = document
+            self.attachment = attachment
+        }
+
+        func name(for kind: LCUIChatAttachmentKind) -> Text {
+            switch kind {
+            case .image: return image
+            case .video: return video
+            case .document: return document
+            }
         }
     }
 
@@ -72,6 +98,12 @@ public struct LCUIChatTexts: Sendable {
     public private(set) var cancel: Text
     public private(set) var back: Text
     public private(set) var send: Text
+    public private(set) var messageInput: Text
+    public private(set) var characterCountFormatted: String // Interpolated with the current and maximum counts, cannot be Text
+    /// Appended to the character counter's VoiceOver label when the limit is exceeded.
+    public private(set) var characterLimitExceeded: String
+    public private(set) var close: Text
+    public private(set) var loading: Text
 
     public init (
         attachments: Attachments = Attachments(),
@@ -80,7 +112,12 @@ public struct LCUIChatTexts: Sendable {
         sendAMessage: String = "Send a message...",
         cancel: Text = Text("Cancel"),
         back: Text = Text("Back"),
-        send: Text = Text("Send")
+        send: Text = Text("Send"),
+        messageInput: Text = Text("Message"),
+        characterCountFormatted: String = String(localized: "%1$ld of %2$ld characters"),
+        characterLimitExceeded: String = String(localized: "Character limit exceeded"),
+        close: Text = Text("Close"),
+        loading: Text = Text("Loading")
     ) {
             self.attachments = attachments
             self.errors = errors
@@ -89,5 +126,10 @@ public struct LCUIChatTexts: Sendable {
             self.cancel = cancel
             self.back = back
             self.send = send
+            self.messageInput = messageInput
+            self.characterCountFormatted = characterCountFormatted
+            self.characterLimitExceeded = characterLimitExceeded
+            self.close = close
+            self.loading = loading
     }
 }

@@ -32,12 +32,14 @@ public struct LCUIChatFullScreenErrorView: View {
                     .font(.system(size: 32))
                     .foregroundStyle(alertColor)
             }
+            .accessibilityHidden(true)
 
             if let title = error.title {
                 title
                     .font(.title2.bold())
                     .foregroundStyle(colors.primary)
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
             }
 
             if let subtitle = error.subtitle {
@@ -45,6 +47,14 @@ public struct LCUIChatFullScreenErrorView: View {
                     .font(.body)
                     .foregroundStyle(colors.secondary)
                     .multilineTextAlignment(.center)
+            }
+
+            if error.title == nil, error.subtitle == nil {
+                settings.texts.errors.defaultError
+                    .font(.title2.bold())
+                    .foregroundStyle(colors.primary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
             }
         }
         .padding(.horizontal, 24)

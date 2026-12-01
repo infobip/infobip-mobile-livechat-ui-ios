@@ -29,6 +29,14 @@ public struct LCUIChatComposerAttachmentThumbnail: View {
     private let size: CGFloat = 96
     private let cornerRadius: CGFloat = 12
 
+    private var accessibilityValue: Text {
+        switch attachment.kind {
+        case .image: return Text(verbatim: "")
+        case .video: return settings.texts.attachments.video
+        case .document: return Text(verbatim: attachment.fileName)
+        }
+    }
+
     public var body: some View {
         ZStack {
             switch attachment.kind {
@@ -40,6 +48,10 @@ public struct LCUIChatComposerAttachmentThumbnail: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(settings.texts.attachments.attachment)
+        .accessibilityValue(accessibilityValue)
+        .accessibilityAddTraits(attachment.kind == .image ? .isImage : [])
         .overlay(alignment: .topTrailing) {
             Button(action: onRemove) {
                 settings.icons.removeAttachment

@@ -39,14 +39,14 @@ public struct LCUIChatAttachmentPreview: View {
     private let onPreviewFailure: (URL) -> Void
     // Presented as a sheet over LCUIChatScreenView, so its own banner overlay would be hidden behind us — this view needs one of its own, fed from the same source of truth as the parent screen's
     private let bannerMessage: Text?
-    private let onBannerTapped: () -> Void
+    private let onBannerTapped: (() -> Void)?
 
     public init(
         attachment: LCUIChatPreviewAttachment,
         onShare: @escaping (URL) -> Void = { _ in },
         onPreviewFailure: @escaping (URL) -> Void = { _ in },
         bannerMessage: Text? = nil,
-        onBannerTapped: @escaping () -> Void = {}
+        onBannerTapped: (() -> Void)? = nil
     ) {
         self.attachment = attachment
         self.onShare = onShare
@@ -59,7 +59,7 @@ public struct LCUIChatAttachmentPreview: View {
         NavigationStack {
             content
                 .background(colors.background)
-                .navigationTitle(attachment.fileName ?? "")
+                .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -80,7 +80,7 @@ public struct LCUIChatAttachmentPreview: View {
                                 .font(.headline)
                         }
                         .tint(colors.primary)
-                        .accessibilityLabel(settings.texts.back)
+                        .accessibilityLabel(settings.texts.close)
                     }
                 }
                 .overlay(alignment: .bottom) {
@@ -92,6 +92,14 @@ public struct LCUIChatAttachmentPreview: View {
                 }
                 .animation(.default, value: bannerMessage != nil)
         }
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var title: Text {
+        guard let fileName = attachment.fileName, !fileName.isEmpty else {
+            return attTexts.name(for: attachment.kind)
+        }
+        return Text(verbatim: fileName)
     }
 
     @ViewBuilder
@@ -101,7 +109,11 @@ public struct LCUIChatAttachmentPreview: View {
             AsyncImage(url: attachment.sourceURL) { phase in
                 switch phase {
                 case .success(let image):
-                    image.resizable().scaledToFit()
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityElement()
+                        .accessibilityAddTraits(.isImage)
                 case .failure(let error):
                     errorView
                         .onAppear {
@@ -109,7 +121,9 @@ public struct LCUIChatAttachmentPreview: View {
                             reportPreviewFailure(for: attachment)
                         }
                 default:
-                    ProgressView().tint(colors.primary)
+                    ProgressView()
+                        .tint(colors.primary)
+                        .accessibilityLabel(settings.texts.loading)
                 }
             }
         case .video:

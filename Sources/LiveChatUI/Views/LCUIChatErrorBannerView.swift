@@ -16,14 +16,27 @@ public struct LCUIChatErrorBannerView: View {
     private let padding: CGFloat = 16
     private let radius: CGFloat = 14
     private let message: Text
-    private let onTapped: () -> Void
+    private let onTapped: (() -> Void)?
 
-    public init(message: Text, onTapped: @escaping () -> Void = {}) {
+    public init(message: Text, onTapped: (() -> Void)? = nil) {
         self.message = message
         self.onTapped = onTapped
     }
 
+    @ViewBuilder
     public var body: some View {
+        if let onTapped {
+            bannerContent
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTapped)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.default, onTapped)
+        } else {
+            bannerContent
+        }
+    }
+
+    private var bannerContent: some View {
         message
             .font(banner.font)
             .foregroundStyle(banner.fontColor)
@@ -35,8 +48,6 @@ public struct LCUIChatErrorBannerView: View {
             .clipShape(
                 RoundedRectangle(cornerRadius: radius,
                                  style: .continuous))
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onTapped)
     }
 }
 
