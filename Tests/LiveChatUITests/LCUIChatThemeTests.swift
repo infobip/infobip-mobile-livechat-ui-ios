@@ -11,6 +11,28 @@ import SwiftUI
 @testable import LiveChatUI
 
 final class LCUIChatThemeTests: XCTestCase {
+    func testDefaultLayoutConfiguresTwentyPointsOfComposerOverlap() {
+        XCTAssertEqual(LCUIChatTheme.Layout().composerContentOverlap, 20)
+    }
+
+    func testLayoutDisablingLiquidGlassStoresZeroComposerOverlap() {
+        XCTAssertEqual(LCUIChatTheme.Layout(prefersLiquidGlass: false).composerContentOverlap, 0)
+    }
+
+    @MainActor
+    func testChatScreenAppliesDefaultComposerOverlapOnlyOnIOS26OrLater() throws {
+        guard #available(iOS 16, *) else { throw XCTSkip("Chat screen requires iOS 16 or later") }
+
+        let screen = LCUIChatScreenView(onSend: { _ in }) { EmptyView() }
+        let overlap = screen.composerOverlap(for: .init())
+
+        if #available(iOS 26, *) {
+            XCTAssertEqual(overlap, 20)
+        } else {
+            XCTAssertEqual(overlap, 0)
+        }
+    }
+
     func testCustomLightPrimaryColorPropagatesToLightColors() {
         let theme = LCUIChatTheme(lightPrimaryColor: .red, currentColorMode: .light)
         XCTAssertEqual(theme.colors.primary, .red)

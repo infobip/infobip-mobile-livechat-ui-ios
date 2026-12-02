@@ -80,13 +80,6 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
         .tint(colors.primary)
     }
 
-    private var usesLiquidGlassChrome: Bool {
-        if #available(iOS 26, *) {
-            return layout.prefersLiquidGlass
-        }
-        return false
-    }
-
     private var navigationBar: some View {
         let navBarContent = content
             .navigationTitle(settings.texts.navigationTitle)
@@ -101,7 +94,7 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
                 }
             }
         return Group {
-            if usesLiquidGlassChrome {
+            if layout.usesLiquidGlassChrome {
                 // No explicit colour, as the system background is the liquid glass one
                 navBarContent
                     .toolbarBackground(.visible, for: .navigationBar)
@@ -125,7 +118,7 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // These negative paddings lets the chat content grow back out of it by the wanted overlap when liquid glass is used. No `ignoresSafeArea` here, as it would undo any padding applied inside it
             .padding(.top, -navigationBarOverlap)
-            .padding(.bottom, -composerOverlap)
+            .padding(.bottom, -composerOverlap(for: layout))
             .overlay(alignment: .bottom) {
                 // Overlaid, not stacked, so a transient banner never reflows the widget
                 if error == nil, let bannerMessage {
@@ -154,15 +147,15 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
         .background(colors.background.ignoresSafeArea())
     }
 
-    private var composerOverlap: CGFloat {
-        guard usesLiquidGlassChrome, showsComposer, error == nil else { return 0 }
+    func composerOverlap(for layout: LCUIChatTheme.Layout) -> CGFloat {
+        guard layout.usesLiquidGlassChrome, showsComposer, error == nil else { return 0 }
         return layout.composerContentOverlap
     }
 
     // How far the chat content reaches above the bottom of the navigation bar. Left at zero without liquid
     // glass, where the bar is opaque and anything underneath it would only be hidden
     private var navigationBarOverlap: CGFloat {
-        guard usesLiquidGlassChrome, error == nil else { return 0 }
+        guard layout.usesLiquidGlassChrome, error == nil else { return 0 }
         return layout.navigationBarContentOverlap
     }
 }

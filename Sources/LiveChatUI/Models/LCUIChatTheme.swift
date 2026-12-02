@@ -80,6 +80,13 @@ public struct LCUIChatTheme: Equatable, Sendable {
         public private(set) var composerContentOverlap: CGFloat  // Overlap of the webview under the composer, used for the liquid glass effect
         public private(set) var navigationBarContentOverlap: CGFloat // Overlap of the webview under the nav bar, used for the liquid glass effect
 
+        var usesLiquidGlassChrome: Bool {
+            if #available(iOS 26, *) {
+                return prefersLiquidGlass
+            }
+            return false
+        }
+
         public init(
             prefersLiquidGlass: Bool = true,
             composerContentOverlap: CGFloat = 20,
