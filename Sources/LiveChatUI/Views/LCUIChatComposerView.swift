@@ -37,7 +37,6 @@ public struct LCUIChatComposerView: LCUIChatComposing {
     @FocusState private var isFocused: Bool
     @AccessibilityFocusState private var isInputAccessibilityFocused: Bool
     @ScaledMetric(relativeTo: .caption2) private var warningIconSize: CGFloat = 11
-
     /// The host's binding when it supplied one, otherwise the composer's own state.
     private var text: Binding<String> {
         externalText ?? $internalText
@@ -90,9 +89,15 @@ public struct LCUIChatComposerView: LCUIChatComposing {
     }
     private var characterCount: UInt { UInt(text.wrappedValue.count) }
     private var isOverLimit: Bool { characterCount > maximumCharacterCount }
+    private var isCharacterCounterVisible: Bool { characterCount >= charCounterVisibleThreshold }
 
     public var body: some View {
-        ZStack(alignment: .topTrailing) {
+        VStack(alignment: .leading, spacing: 0) {
+            if isCharacterCounterVisible {
+                characterCounter
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+
             VStack(alignment: .leading, spacing: 6) {
                 if let selectedAttachment {
                     LCUIChatComposerAttachmentThumbnail(attachment: selectedAttachment) {
@@ -115,6 +120,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                     .foregroundStyle(colors.secondary)
                     .tint(colors.secondary)
                     .padding(.horizontal, 4)
+                    .padding(.top, isCharacterCounterVisible ? 4 : 8)
+                    .padding(.bottom, 8)
                     .onChange(of: text.wrappedValue) { newValue in
                         onTextChange(newValue)
                     }
@@ -152,32 +159,34 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                     .accessibilityLabel(settings.texts.send)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(composerContainerBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-
-            if characterCount >= charCounterVisibleThreshold {
-                HStack(spacing: 2) {
-                    if isOverLimit {
-                        icons.characterLimitWarning
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: warningIconSize, height: warningIconSize)
-                    }
-                    Text("\(characterCount)/\(maximumCharacterCount)")
-                        .font(.caption2)
-                }
-                .foregroundStyle(isOverLimit ? Color.red : colors.secondary)
-                .padding(.top, 6)
-                .padding(.trailing, 12)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(characterCountAccessibilityLabel)
-            }
         }
+        .accessibilityElement(children: .contain)
+        .padding(.horizontal, 10)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background(composerContainerBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(outerBackground)
+    }
+
+    private var characterCounter: some View {
+        HStack(spacing: 2) {
+            if isOverLimit {
+                icons.characterLimitWarning
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: warningIconSize, height: warningIconSize)
+            }
+            Text("\(characterCount)/\(maximumCharacterCount)")
+                .font(.caption2)
+        }
+        .foregroundStyle(isOverLimit ? Color.red : colors.secondary)
+        .padding(.trailing, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(characterCountAccessibilityLabel)
+        .accessibilitySortPriority(-1) // Read after the Send button, as before
     }
 
     private var characterCountAccessibilityLabel: Text {
