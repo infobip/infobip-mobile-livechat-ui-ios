@@ -155,7 +155,7 @@ public struct LCUIChatScreenView<WebContent: View, Composer: LCUIChatComposing>:
     }
 
     private var composerOverlap: CGFloat {
-        guard showsComposer, error == nil else { return 0 }
+        guard usesLiquidGlassChrome, showsComposer, error == nil else { return 0 }
         return layout.composerContentOverlap
     }
 
