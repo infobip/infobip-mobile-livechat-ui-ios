@@ -77,7 +77,7 @@ public struct LCUIChatTheme: Equatable, Sendable {
 
     public struct Layout: Equatable, Sendable {
         public private(set) var prefersLiquidGlass: Bool // value ignored below iOS 26
-        public private(set) var composerContentOverlap: CGFloat  // Overlap of the webview under the composer, used for the liquid glass effect
+        public private(set) var composerContentOverlap: CGFloat  // Overlap of the webview under the composer, used for the liquid glass effect. Only applied when prefersLiquidGlass is true (and on iOS 26+), otherwise it is 0
         public private(set) var navigationBarContentOverlap: CGFloat // Overlap of the webview under the nav bar, used for the liquid glass effect
 
         var usesLiquidGlassChrome: Bool {

@@ -33,6 +33,41 @@ final class LCUIChatThemeTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testChatScreenAppliesNoComposerOverlapWhenComposerIsHidden() throws {
+        guard #available(iOS 16, *) else { throw XCTSkip("Chat screen requires iOS 16 or later") }
+
+        let screen = LCUIChatScreenView(showsComposer: false, onSend: { _ in }) { EmptyView() }
+        XCTAssertEqual(screen.composerOverlap(for: .init()), 0)
+    }
+
+    @MainActor
+    func testChatScreenAppliesNoComposerOverlapWhenErrorIsShown() throws {
+        guard #available(iOS 16, *) else { throw XCTSkip("Chat screen requires iOS 16 or later") }
+
+        let error = LCUIChatError(title: Text("Error"), subtitle: nil)
+        let screen = LCUIChatScreenView(error: error, onSend: { _ in }) { EmptyView() }
+        XCTAssertEqual(screen.composerOverlap(for: .init()), 0)
+    }
+
+    @MainActor
+    func testChatScreenAppliesNoComposerOverlapWithoutLiquidGlass() throws {
+        guard #available(iOS 16, *) else { throw XCTSkip("Chat screen requires iOS 16 or later") }
+
+        let screen = LCUIChatScreenView(onSend: { _ in }) { EmptyView() }
+        XCTAssertEqual(screen.composerOverlap(for: .init(prefersLiquidGlass: false)), 0)
+    }
+
+    func testUsesLiquidGlassChromeOnlyOnIOS26OrLaterWhenPreferred() {
+        XCTAssertFalse(LCUIChatTheme.Layout(prefersLiquidGlass: false).usesLiquidGlassChrome)
+
+        if #available(iOS 26, *) {
+            XCTAssertTrue(LCUIChatTheme.Layout(prefersLiquidGlass: true).usesLiquidGlassChrome)
+        } else {
+            XCTAssertFalse(LCUIChatTheme.Layout(prefersLiquidGlass: true).usesLiquidGlassChrome)
+        }
+    }
+
     func testCustomLightPrimaryColorPropagatesToLightColors() {
         let theme = LCUIChatTheme(lightPrimaryColor: .red, currentColorMode: .light)
         XCTAssertEqual(theme.colors.primary, .red)
