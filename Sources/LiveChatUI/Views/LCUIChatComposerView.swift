@@ -89,11 +89,14 @@ public struct LCUIChatComposerView: LCUIChatComposing {
     }
     private var characterCount: UInt { UInt(text.wrappedValue.count) }
     private var isOverLimit: Bool { characterCount > maximumCharacterCount }
+    private var isCharacterCounterVisible: Bool { characterCount >= charCounterVisibleThreshold }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            characterCounter
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            if isCharacterCounterVisible {
+                characterCounter
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
 
             VStack(alignment: .leading, spacing: 6) {
                 if let selectedAttachment {
@@ -117,6 +120,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
                     .foregroundStyle(colors.secondary)
                     .tint(colors.secondary)
                     .padding(.horizontal, 4)
+                    .padding(.top, isCharacterCounterVisible ? 4 : 8)
+                    .padding(.bottom, 8)
                     .onChange(of: text.wrappedValue) { newValue in
                         onTextChange(newValue)
                     }
@@ -166,10 +171,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
         .background(outerBackground)
     }
 
-    /// Always laid out so the text field never moves; hidden until the threshold is reached.
     private var characterCounter: some View {
-        let isVisible = characterCount >= charCounterVisibleThreshold
-        return HStack(spacing: 2) {
+        HStack(spacing: 2) {
             if isOverLimit {
                 icons.characterLimitWarning
                     .resizable()
@@ -181,10 +184,8 @@ public struct LCUIChatComposerView: LCUIChatComposing {
         }
         .foregroundStyle(isOverLimit ? Color.red : colors.secondary)
         .padding(.trailing, 2)
-        .opacity(isVisible ? 1 : 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(characterCountAccessibilityLabel)
-        .accessibilityHidden(!isVisible)
         .accessibilitySortPriority(-1) // Read after the Send button, as before
     }
 
