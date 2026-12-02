@@ -77,16 +77,23 @@ public struct LCUIChatTheme: Equatable, Sendable {
 
     public struct Layout: Equatable, Sendable {
         public private(set) var prefersLiquidGlass: Bool // value ignored below iOS 26
-        public private(set) var composerContentOverlap: CGFloat  // Overlap of the webview under the composer, used for the liquid glass effect
+        public private(set) var composerContentOverlap: CGFloat  // Overlap of the webview under the composer, used for the liquid glass effect. Only applied when prefersLiquidGlass is true (and on iOS 26+), otherwise it is 0
         public private(set) var navigationBarContentOverlap: CGFloat // Overlap of the webview under the nav bar, used for the liquid glass effect
+
+        var usesLiquidGlassChrome: Bool {
+            if #available(iOS 26, *) {
+                return prefersLiquidGlass
+            }
+            return false
+        }
 
         public init(
             prefersLiquidGlass: Bool = true,
-            composerContentOverlap: CGFloat = 30,
+            composerContentOverlap: CGFloat = 20,
             navigationBarContentOverlap: CGFloat = 0 // "soft" mode has nice visual effect but glitches when the webview scroll. Hard (default) has a hard cut in the effect that is not appealing. We leave it 0.
         ) {
             self.prefersLiquidGlass = prefersLiquidGlass
-            self.composerContentOverlap = composerContentOverlap
+            self.composerContentOverlap = prefersLiquidGlass ? composerContentOverlap : 0 // overlap without liquid glass does not have benefits.
             self.navigationBarContentOverlap = navigationBarContentOverlap
         }
     }

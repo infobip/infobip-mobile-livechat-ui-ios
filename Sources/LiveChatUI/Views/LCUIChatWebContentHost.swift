@@ -19,13 +19,6 @@ public struct LCUIChatWebContentHost<WebView: UIView>: UIViewRepresentable {
         self.webView = webView
     }
 
-    private var usesLiquidGlassChrome: Bool {
-        if #available(iOS 26, *) {
-            return settings.theme.layout.prefersLiquidGlass
-        }
-        return false
-    }
-
     public func makeUIView(context: Context) -> WebView {
         configure(webView)
         return webView
@@ -40,7 +33,7 @@ public struct LCUIChatWebContentHost<WebView: UIView>: UIViewRepresentable {
         scrollView.contentInsetAdjustmentBehavior = .never
         guard #available(iOS 26, *) else { return }
         scrollView.topEdgeEffect.style = .hard
-        scrollView.bottomEdgeEffect.style = usesLiquidGlassChrome ? .automatic : .hard
+        scrollView.bottomEdgeEffect.style = settings.theme.layout.usesLiquidGlassChrome ? .automatic : .hard
     }
 }
 

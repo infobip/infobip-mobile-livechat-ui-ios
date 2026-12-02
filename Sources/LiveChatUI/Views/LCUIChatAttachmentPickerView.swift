@@ -63,15 +63,8 @@ public struct LCUIChatAttachmentPickerView: View {
         1 + (isCameraRowVisible ? 1 : 0) + (isGalleryRowVisible ? 1 : 0)
     }
 
-    private var usesLiquidGlassChrome: Bool {
-        if #available(iOS 26, *) {
-            return layout.prefersLiquidGlass
-        }
-        return false
-    }
-
     private var rowSpacing: CGFloat {
-        usesLiquidGlassChrome ? Self.glassRowSpacing : Self.dividerHeight
+        layout.usesLiquidGlassChrome ? Self.glassRowSpacing : Self.dividerHeight
     }
 
     private var contentHeight: CGFloat {
@@ -105,6 +98,7 @@ public struct LCUIChatAttachmentPickerView: View {
     public var body: some View {
         let texts = attachmentTexts
         let icons = settings.icons
+        let usesLiquidGlassChrome = layout.usesLiquidGlassChrome
         let style = AttachmentRow.Style(
             height: rowHeight,
             usesLiquidGlassChrome: usesLiquidGlassChrome,
@@ -217,7 +211,7 @@ public struct LCUIChatAttachmentPickerView: View {
 
     @ViewBuilder
     private var containerBackground: some View {
-        if usesLiquidGlassChrome {
+        if layout.usesLiquidGlassChrome {
             Color.clear
         } else {
             colors.background
