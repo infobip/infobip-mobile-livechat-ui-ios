@@ -82,11 +82,11 @@ public struct LCUIChatTheme: Equatable, Sendable {
 
         public init(
             prefersLiquidGlass: Bool = true,
-            composerContentOverlap: CGFloat = 30,
+            composerContentOverlap: CGFloat = 20,
             navigationBarContentOverlap: CGFloat = 0 // "soft" mode has nice visual effect but glitches when the webview scroll. Hard (default) has a hard cut in the effect that is not appealing. We leave it 0.
         ) {
             self.prefersLiquidGlass = prefersLiquidGlass
-            self.composerContentOverlap = composerContentOverlap
+            self.composerContentOverlap = prefersLiquidGlass ? composerContentOverlap : 0 // overlap without liquid glass does not have benefits.
             self.navigationBarContentOverlap = navigationBarContentOverlap
         }
     }
